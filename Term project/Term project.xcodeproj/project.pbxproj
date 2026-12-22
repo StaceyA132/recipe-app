@@ -22,6 +22,7 @@
 		01AA000A2C00000000AB0002 /* RecipeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01AA000A2C00000000AB0001 /* RecipeDetailView.swift */; };
 		01AA000B2C00000000AB0002 /* IngredientSwapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01AA000B2C00000000AB0001 /* IngredientSwapper.swift */; };
 		01AA000C2C00000000AB0002 /* SwapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01AA000C2C00000000AB0001 /* SwapView.swift */; };
+		01AA000D2C00000000AB0002 /* KnownSwaps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01AA000D2C00000000AB0001 /* KnownSwaps.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +42,7 @@
 		01AA000A2C00000000AB0001 /* RecipeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDetailView.swift; sourceTree = "<group>"; };
 		01AA000B2C00000000AB0001 /* IngredientSwapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IngredientSwapper.swift; sourceTree = "<group>"; };
 		01AA000C2C00000000AB0001 /* SwapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwapView.swift; sourceTree = "<group>"; };
+		01AA000D2C00000000AB0001 /* KnownSwaps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnownSwaps.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,6 +89,7 @@
 				01AA000A2C00000000AB0001 /* RecipeDetailView.swift */,
 				01AA000B2C00000000AB0001 /* IngredientSwapper.swift */,
 				01AA000C2C00000000AB0001 /* SwapView.swift */,
+				01AA000D2C00000000AB0001 /* KnownSwaps.swift */,
 				014228E82BD21D85002BFEC6 /* Assets.xcassets */,
 				014228EA2BD21D85002BFEC6 /* LaunchScreen.storyboard */,
 			);
@@ -176,6 +179,7 @@
 				01AA000A2C00000000AB0002 /* RecipeDetailView.swift in Sources */,
 				01AA000B2C00000000AB0002 /* IngredientSwapper.swift in Sources */,
 				01AA000C2C00000000AB0002 /* SwapView.swift in Sources */,
+				01AA000D2C00000000AB0002 /* KnownSwaps.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

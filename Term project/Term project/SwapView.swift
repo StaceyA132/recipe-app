@@ -8,6 +8,7 @@ struct SwapView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var ideas: [SwapIdea] = []
+    @State private var isFromAI = false
     @State private var problem: String?
     @State private var canRetry = true
     @State private var attempt = 0
@@ -56,7 +57,10 @@ struct SwapView: View {
             ForEach(ideas) { idea in
                 card(for: idea)
             }
-            Text("Suggested by AI, so use your judgment. If you have a food allergy, check every ingredient yourself.")
+            Text(isFromAI ? "Suggested by AI, so use your judgment." : "These are common kitchen swaps.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            Text("If you have a food allergy, check every ingredient yourself.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -91,7 +95,9 @@ struct SwapView: View {
         problem = nil
         ideas = []
         do {
-            ideas = try await IngredientSwapper.ideas(for: ingredient, in: recipe)
+            let result = try await IngredientSwapper.swaps(for: ingredient, in: recipe)
+            isFromAI = result.isFromAI
+            ideas = result.ideas
         } catch {
             guard !Task.isCancelled else { return }
             let swapError = error as? SwapError

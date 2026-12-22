@@ -85,11 +85,11 @@ struct RecipeDetailView: View {
                 Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(Theme.green)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(swaps[index]?.listText ?? ingredient)
+                    Text(swaps[index]?.name ?? ingredient)
                         .strikethrough(isChecked)
                         .foregroundStyle(isChecked ? .secondary : .primary)
-                    if swaps[index] != nil {
-                        Text("Instead of \(ingredient)")
+                    if let swap = swaps[index] {
+                        Text("Instead of \(ingredient). Use \(swap.amount).")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -111,6 +111,7 @@ struct RecipeDetailView: View {
         return Button {
             if isSwapped {
                 swaps[index] = nil
+                checked.remove(index)
             } else {
                 swapping = IngredientToSwap(id: index, name: ingredient)
             }

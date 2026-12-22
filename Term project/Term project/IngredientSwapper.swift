@@ -5,11 +5,13 @@ import FoundationModels
 struct SwapIdea: Identifiable, Equatable {
     let id = UUID()
     let name: String
-    let amount: String
+    let amount: String // compared with the original, like "half as much"
     let note: String
+}
 
-    // How it reads in the ingredient list, like "200 ml cream"
-    var listText: String { amount.isEmpty ? name : "\(amount) \(name)" }
+struct SwapResult {
+    let ideas: [SwapIdea]
+    let isFromAI: Bool
 }
 
 // Reasons the AI can't answer, in words to show on screen
@@ -32,20 +34,42 @@ enum SwapError: LocalizedError {
         }
     }
 
-    // Trying again can't help on a phone that will never support it
+    // Trying again only helps when something could change
     var canRetry: Bool {
         switch self {
-        case .needsNewerSystem, .notSupported: false
+        case .needsNewerSystem, .notSupported, .noIdeas: false
         default: true
         }
     }
 }
 
-// Asks the AI on the phone for swaps. Nothing is sent to the internet.
+// Finds swaps from the known list first, then from the AI on the phone.
+// Nothing is sent to the internet.
 enum IngredientSwapper {
-    static func ideas(for ingredient: String, in recipe: Recipe) async throws -> [SwapIdea] {
+    static func swaps(for ingredient: String, in recipe: Recipe) async throws -> SwapResult {
+        let known = usable(KnownSwaps.ideas(for: ingredient, in: recipe), replacing: ingredient, in: recipe)
+        if !known.isEmpty { return SwapResult(ideas: known, isFromAI: false) }
+
         guard #available(iOS 26.0, *) else { throw SwapError.needsNewerSystem }
-        return try await askModel(for: ingredient, in: recipe)
+        let ideas = usable(try await askModel(for: ingredient, in: recipe), replacing: ingredient, in: recipe)
+        guard !ideas.isEmpty else { throw SwapError.noIdeas }
+        return SwapResult(ideas: Array(ideas.prefix(3)), isFromAI: true)
+    }
+
+    // The AI doesn't always follow its instructions, so the code checks every idea.
+    // It drops blanks, repeats, vague answers, and anything already in the recipe.
+    private static func usable(_ ideas: [SwapIdea], replacing ingredient: String, in recipe: Recipe) -> [SwapIdea] {
+        let inRecipe = ((recipe.ingredients ?? []) + [ingredient]).map { $0.lowercased() }
+        let vagueWords = ["substitute", "alternative", "replacement"]
+        var seen: Set<String> = []
+
+        return ideas.filter { idea in
+            var key = idea.name.lowercased()
+            if key.hasSuffix("s") { key.removeLast() } // so "onions" also matches "onion"
+            guard !key.isEmpty, seen.insert(key).inserted else { return false }
+            if vagueWords.contains(where: { key.contains($0) }) { return false }
+            return !inRecipe.contains { $0.contains(key) }
+        }
     }
 
     @available(iOS 26.0, *)
@@ -60,10 +84,12 @@ enum IngredientSwapper {
 
         let session = LanguageModelSession(instructions: """
             You help home cooks replace an ingredient they don't have.
-            Suggest common foods from an ordinary grocery store that do the same job in the dish.
-            Never suggest the original ingredient, or the same food in another form or brand.
-            Never suggest something the recipe already uses.
-            Keep the dish's style. If the dish is vegetarian or vegan, the swap must be too.
+            First decide what job the ingredient does in this dish, such as fat, protein, thickener, sourness or heat.
+            Then suggest specific foods that do that same job. A sweetener can't replace a fat.
+            Suggest foods from an ordinary grocery store, and name a real food, never "a substitute".
+            Never suggest the original ingredient or anything the recipe already uses.
+            If the ingredient is meat or fish and the dish isn't vegetarian or vegan, suggest other meat or fish first.
+            If the dish is vegetarian or vegan, the swap must be too.
             Do not make claims about allergies or health.
             """)
 
@@ -71,7 +97,7 @@ enum IngredientSwapper {
         let prompt = """
             Dish: \(recipe.name)
             Category: \(recipe.category ?? "unknown")
-            Other ingredients: \(others.joined(separator: ", "))
+            Already in the recipe: \(others.joined(separator: ", "))
             Ingredient to replace: \(ingredient)
             """
 
@@ -82,47 +108,56 @@ enum IngredientSwapper {
             options: GenerationOptions(sampling: .greedy)
         ).content
 
-        let ideas = cleaned(answer.swaps, replacing: ingredient)
-        guard !ideas.isEmpty else { throw SwapError.noIdeas }
-        return ideas
-    }
-
-    // The AI can still slip up, so drop blanks, repeats and the original ingredient
-    @available(iOS 26.0, *)
-    private static func cleaned(_ swaps: [GeneratedSwap], replacing ingredient: String) -> [SwapIdea] {
-        var seen: Set<String> = []
-        return swaps.compactMap { swap in
-            let name = swap.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            let key = name.lowercased()
-            guard !name.isEmpty,
-                  !ingredient.lowercased().contains(key),
-                  seen.insert(key).inserted else { return nil }
-            return SwapIdea(
-                name: name,
-                amount: swap.amount.trimmingCharacters(in: .whitespacesAndNewlines),
+        return answer.swaps.map { swap in
+            SwapIdea(
+                name: swap.name.trimmingCharacters(in: .whitespacesAndNewlines),
+                amount: swap.amount.text,
                 note: swap.note.trimmingCharacters(in: .whitespacesAndNewlines)
             )
         }
     }
 }
 
-// The shape the AI has to answer in
+// The shape the AI has to answer in. It fills in the fields from top to bottom,
+// so naming the ingredient's job first helps it pick better swaps.
 @available(iOS 26.0, *)
 @Generable
 private struct SwapAnswer {
-    @Guide(description: "The best swaps, with the closest match first", .maximumCount(3))
+    @Guide(description: "The job the original ingredient does in this dish, in a few words")
+    var job: String
+
+    @Guide(description: "Foods that do the same job, with the closest match first", .maximumCount(5))
     var swaps: [GeneratedSwap]
 }
 
 @available(iOS 26.0, *)
 @Generable
 private struct GeneratedSwap {
-    @Guide(description: "The food to use instead, without an amount, such as: Greek yogurt")
+    @Guide(description: "One specific food, without an amount, such as: Greek yogurt")
     var name: String
 
-    @Guide(description: "Only how much to use, such as: 200 ml. Never repeat the food's name.")
-    var amount: String
+    @Guide(description: "How much to use compared with the original ingredient")
+    var amount: RelativeAmount
 
-    @Guide(description: "One short sentence on how the dish will taste or cook differently")
+    @Guide(description: "One short sentence on how this food changes the taste or texture")
     var note: String
+}
+
+// The AI is bad at arithmetic, so it picks from these instead of writing its own amounts
+@available(iOS 26.0, *)
+@Generable
+private enum RelativeAmount {
+    case sameAmount
+    case halfAsMuch
+    case twiceAsMuch
+    case addToTaste
+
+    var text: String {
+        switch self {
+        case .sameAmount: "the same amount"
+        case .halfAsMuch: "half as much"
+        case .twiceAsMuch: "twice as much"
+        case .addToTaste: "a little at a time, to taste"
+        }
+    }
 }
