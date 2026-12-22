@@ -5,6 +5,8 @@ struct RecipeDetailView: View {
 
     @Environment(FavoritesStore.self) private var favorites
     @State private var checked: Set<Int> = [] // ingredients that are ticked off
+    @State private var swaps: [Int: SwapIdea] = [:] // swaps picked while cooking, not saved
+    @State private var swapping: IngredientToSwap?
 
     var body: some View {
         ScrollView {
@@ -46,6 +48,12 @@ struct RecipeDetailView: View {
             .accessibilityLabel(isFavorite ? "Remove from favorites" : "Add to favorites")
         }
         .sensoryFeedback(.selection, trigger: isFavorite)
+        .sheet(item: $swapping) { item in
+            SwapView(ingredient: item.name, recipe: recipe) { idea in
+                swaps[item.id] = idea
+                checked.remove(item.id)
+            }
+        }
     }
 
     private var isFavorite: Bool { favorites.contains(recipe) }
@@ -56,30 +64,65 @@ struct RecipeDetailView: View {
                 .font(.heading(.title2))
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(ingredients.enumerated()), id: \.offset) { index, ingredient in
-                    let isChecked = checked.contains(index)
-                    Button {
-                        if isChecked { checked.remove(index) } else { checked.insert(index) }
-                    } label: {
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(Theme.green)
-                            Text(ingredient)
-                                .strikethrough(isChecked)
-                                .foregroundStyle(isChecked ? .secondary : .primary)
-                                .multilineTextAlignment(.leading)
-                            Spacer(minLength: 0)
-                        }
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 4) {
+                        tickButton(index: index, ingredient: ingredient)
+                        swapButton(index: index, ingredient: ingredient)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(isChecked ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
         }
+    }
+
+    private func tickButton(index: Int, ingredient: String) -> some View {
+        let isChecked = checked.contains(index)
+        return Button {
+            if isChecked { checked.remove(index) } else { checked.insert(index) }
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: isChecked ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(Theme.green)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(swaps[index]?.listText ?? ingredient)
+                        .strikethrough(isChecked)
+                        .foregroundStyle(isChecked ? .secondary : .primary)
+                    if swaps[index] != nil {
+                        Text("Instead of \(ingredient)")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isChecked ? .isSelected : [])
+    }
+
+    // Opens the swap ideas, or puts the original back if it's already swapped
+    private func swapButton(index: Int, ingredient: String) -> some View {
+        let isSwapped = swaps[index] != nil
+        return Button {
+            if isSwapped {
+                swaps[index] = nil
+            } else {
+                swapping = IngredientToSwap(id: index, name: ingredient)
+            }
+        } label: {
+            Image(systemName: isSwapped ? "arrow.uturn.backward" : "arrow.left.arrow.right")
+                .font(.subheadline)
+                .foregroundStyle(Theme.green)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isSwapped ? "Put back \(ingredient)" : "Swap \(ingredient)")
     }
 
     private var instructions: some View {
@@ -105,4 +148,10 @@ struct RecipeDetailView: View {
             }
         }
     }
+}
+
+// Which ingredient the swap sheet is open for. The id is its place in the list.
+private struct IngredientToSwap: Identifiable {
+    let id: Int
+    let name: String
 }
