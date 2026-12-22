@@ -111,6 +111,7 @@ extension HomeScreenViewController: UITableViewDelegate {
                 destinationViewController.mealName = selectedMeal.strMeal
                 destinationViewController.recipeImageURL = URL(string: selectedMeal.strMealThumb ?? "")
                 destinationViewController.recipeDescription = selectedMeal.strInstructions ?? "No instructions available."
+                destinationViewController.recipeIngredients = selectedMeal.ingredients
             }
         }
     }

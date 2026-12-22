@@ -113,6 +113,7 @@ extension FavoritesViewController {
             destinationViewController.mealName = selectedMeal.name
             destinationViewController.recipeImageURL = selectedMeal.imageURL
             destinationViewController.recipeDescription = selectedMeal.description
+            destinationViewController.recipeIngredients = selectedMeal.ingredients ?? []
         }
         
         

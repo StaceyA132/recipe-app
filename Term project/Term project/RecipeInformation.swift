@@ -17,6 +17,7 @@ class RecipeInformation: UIViewController {
         var mealName: String = ""
         var recipeImageURL: URL?
         var recipeDescription: String = ""
+        var recipeIngredients: [String] = []
     
     let favoritesKey = "FavoriteRecipes"
     var favoriteManager = FavoriteManager.shared
@@ -26,7 +27,7 @@ class RecipeInformation: UIViewController {
             super.viewDidLoad()
 
             mealNameLabel.text = mealName
-            recipeInfoTextView.text = recipeDescription
+            recipeInfoTextView.text = recipeText()
         
 
             if let imageURL = recipeImageURL {
@@ -47,6 +48,13 @@ class RecipeInformation: UIViewController {
            }
     
     
+    // Puts the ingredients above the instructions
+    private func recipeText() -> String {
+        if recipeIngredients.isEmpty { return recipeDescription }
+        let list = recipeIngredients.map { "• " + $0 }.joined(separator: "\n")
+        return "Ingredients\n" + list + "\n\nInstructions\n" + recipeDescription
+    }
+    
     @IBAction func backButtonTapped(_ sender: Any) {
         dismiss(animated: true, completion: nil)
     }
@@ -59,7 +67,7 @@ class RecipeInformation: UIViewController {
             favoriteManager.removeFavoriteMeal(withName: mealName)
             favButton.setImage(UIImage(systemName: "heart"), for: .normal)
         } else {
-            let favoriteMeal = FavoriteMeal(name: mealName, imageURL: recipeImageURL, description: recipeDescription)
+            let favoriteMeal = FavoriteMeal(name: mealName, imageURL: recipeImageURL, description: recipeDescription, ingredients: recipeIngredients)
             var currentFavorites = favoriteManager.fetchFavoriteMeals()
             currentFavorites.append(favoriteMeal)
             favoriteManager.saveFavoriteMeals(currentFavorites)

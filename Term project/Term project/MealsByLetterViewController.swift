@@ -46,6 +46,7 @@ class MealsByLetterViewController: UIViewController, UITableViewDelegate, UITabl
                     destinationViewController.mealName = selectedMeal.strMeal
                     destinationViewController.recipeImageURL = URL(string: selectedMeal.strMealThumb ?? "")
                     destinationViewController.recipeDescription = selectedMeal.strInstructions ?? "No instructions available."
+                    destinationViewController.recipeIngredients = selectedMeal.ingredients
                 }
             }
         }
