@@ -8,7 +8,8 @@
 import Foundation
 
 struct RecipesData: Decodable {
-    let meals: [Meal]
+    // The API sends null here when nothing matches, so this has to be optional
+    let meals: [Meal]?
 }
 
 struct FavoriteMeal: Codable {
@@ -21,10 +22,12 @@ struct FavoriteMeal: Codable {
 struct Meal: Decodable {
     let idMeal: String
     let strMeal: String
-    let strMealThumb: String
-    let strCategory: String
-    let strArea: String
-    let strInstructions: String
+    // The API leaves some of these empty for some meals. If they were not optional,
+    // one incomplete meal would make the whole list fail to load.
+    let strMealThumb: String?
+    let strCategory: String?
+    let strArea: String?
+    let strInstructions: String?
     let strTags: String?
     let strYoutube: String?
     

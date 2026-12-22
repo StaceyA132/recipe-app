@@ -11,7 +11,7 @@ class RecipeInformation: UIViewController {
    
     @IBOutlet weak var mealNameLabel: UILabel!
     @IBOutlet weak var recipeImageView: UIImageView!
-    @IBOutlet weak var recipeInfoLabel: UILabel!
+    @IBOutlet weak var recipeInfoTextView: UITextView!
     @IBOutlet weak var favButton: UIButton!
     
         var mealName: String = ""
@@ -26,7 +26,7 @@ class RecipeInformation: UIViewController {
             super.viewDidLoad()
 
             mealNameLabel.text = mealName
-            recipeInfoLabel.text = recipeDescription
+            recipeInfoTextView.text = recipeDescription
         
 
             if let imageURL = recipeImageURL {

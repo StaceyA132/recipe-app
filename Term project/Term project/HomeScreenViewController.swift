@@ -14,6 +14,7 @@ class HomeScreenViewController: UIViewController{
     
     var allRecipes: [Meal] = [] // meal from data model
     var filteredRecipes: [Meal] = []
+    private var latestSearch = "" // the search the list should be showing
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -34,12 +35,29 @@ class HomeScreenViewController: UIViewController{
     
 extension HomeScreenViewController: UISearchBarDelegate {
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
+        let trimmedText = searchText.trimmingCharacters(in: .whitespaces)
+        latestSearch = trimmedText
+        
+        // Nothing typed, so clear the list
+        guard !trimmedText.isEmpty else {
+            filteredRecipes = []
+            suggestionsTableView.reloadData()
+            return
+        }
+        
         // Call API to fetch recipes based on the search text
-        fetchRecipes(with: searchText)
+        fetchRecipes(with: trimmedText)
+    }
+    
+    func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
+        searchBar.resignFirstResponder() // hide the keyboard
     }
     
     func fetchRecipes(with searchText: String) {
-        guard let url = URL(string: "https://www.themealdb.com/api/json/v1/1/search.php?s=\(searchText)") else {
+        // URLComponents handles spaces and symbols in the search text
+        var components = URLComponents(string: "https://www.themealdb.com/api/json/v1/1/search.php")
+        components?.queryItems = [URLQueryItem(name: "s", value: searchText)]
+        guard let url = components?.url else {
             print("Invalid URL")
             return
         }
@@ -53,12 +71,14 @@ extension HomeScreenViewController: UISearchBarDelegate {
             do {
                 let decoder = JSONDecoder()
                 let recipesData = try decoder.decode(RecipesData.self, from: data)
-                self?.filteredRecipes = recipesData.meals
                 DispatchQueue.main.async {
-                    self?.suggestionsTableView.reloadData()
+                    // Ignore slow answers to an older search
+                    guard let self = self, self.latestSearch == searchText else { return }
+                    self.filteredRecipes = recipesData.meals ?? []
+                    self.suggestionsTableView.reloadData()
                 }
             } catch {
-                print("Error decoding JSON: \(error.localizedDescription)")
+                print("Error decoding JSON: \(error)")
             }
         }.resume()
     }
@@ -80,6 +100,7 @@ extension HomeScreenViewController: UITableViewDataSource {
 
 extension HomeScreenViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
         let selectedMeal = filteredRecipes[indexPath.row]
         performSegue(withIdentifier: "goToRecipeInfo", sender: selectedMeal)
     }
@@ -88,8 +109,8 @@ extension HomeScreenViewController: UITableViewDelegate {
         if segue.identifier == "goToRecipeInfo", let selectedMeal = sender as? Meal {
             if let destinationViewController = segue.destination as? RecipeInformation {
                 destinationViewController.mealName = selectedMeal.strMeal
-                destinationViewController.recipeImageURL = URL(string: selectedMeal.strMealThumb)
-                destinationViewController.recipeDescription = selectedMeal.strInstructions
+                destinationViewController.recipeImageURL = URL(string: selectedMeal.strMealThumb ?? "")
+                destinationViewController.recipeDescription = selectedMeal.strInstructions ?? "No instructions available."
             }
         }
     }

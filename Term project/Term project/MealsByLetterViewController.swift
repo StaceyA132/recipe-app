@@ -15,9 +15,7 @@ class MealsByLetterViewController: UIViewController, UITableViewDelegate, UITabl
     var recipes: [Meal] = [] // Define recipes array
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        print(recipes.count)
         return recipes.count
-        
     }
     
     
@@ -46,8 +44,8 @@ class MealsByLetterViewController: UIViewController, UITableViewDelegate, UITabl
                     let selectedMeal = recipes[indexPath.row]
                     let destinationViewController = segue.destination as! RecipeInformation
                     destinationViewController.mealName = selectedMeal.strMeal
-                    destinationViewController.recipeImageURL = URL(string: selectedMeal.strMealThumb)
-                    destinationViewController.recipeDescription = selectedMeal.strInstructions
+                    destinationViewController.recipeImageURL = URL(string: selectedMeal.strMealThumb ?? "")
+                    destinationViewController.recipeDescription = selectedMeal.strInstructions ?? "No instructions available."
                 }
             }
         }
@@ -67,23 +65,41 @@ class MealsByLetterViewController: UIViewController, UITableViewDelegate, UITabl
             URLSession.shared.dataTask(with: url) { [weak self] (data, response, error) in
                 guard let data = data, error == nil else {
                     print("Error fetching data: \(error?.localizedDescription ?? "Unknown error")")
+                    DispatchQueue.main.async {
+                        self?.showMessage("Couldn't load meals. Check your internet connection.")
+                    }
                     return
                 }
                 do {
                     let decoder = JSONDecoder()
                     let recipesData = try decoder.decode(RecipesData.self, from: data)
-                    print(recipesData.meals[0])
-                    // Access the meals array from recipesData
-                    self?.recipes = recipesData.meals
                     DispatchQueue.main.async {
-                        self?.tableView.reloadData()
+                        guard let self = self else { return }
+                        // Access the meals array from recipesData
+                        self.recipes = recipesData.meals ?? []
+                        self.tableView.reloadData()
+                        if self.recipes.isEmpty {
+                            self.showMessage("No meals start with \(startingLetter)")
+                        }
                     }
                 } catch {
-                    print("Error decoding JSON: \(error.localizedDescription)")
+                    print("Error decoding JSON: \(error)")
+                    DispatchQueue.main.async {
+                        self?.showMessage("Something went wrong loading these meals.")
+                    }
                 }
             }.resume()
         }
     
+    // Shows a message in the middle of the empty list
+    private func showMessage(_ message: String) {
+        let label = UILabel()
+        label.text = message
+        label.textAlignment = .center
+        label.textColor = .secondaryLabel
+        label.numberOfLines = 0
+        tableView.backgroundView = label
+    }
     
     @IBAction func tapped(_ sender: Any) {
         dismiss(animated: true, completion: nil)

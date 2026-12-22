@@ -21,12 +21,13 @@ class FavoritesViewController: UIViewController, UITableViewDataSource, UITableV
         super.viewDidLoad()
         tableView.dataSource = self
         tableView.delegate = self
-        favoriteMeals = FavoriteManager.shared.fetchFavoriteMeals()
-        tableView.reloadData()
+        // The recipe page opens as a sheet on top of this one, so viewWillAppear
+        // doesn't run when it closes. This keeps the list up to date instead.
+        NotificationCenter.default.addObserver(self, selector: #selector(reloadFavorites), name: FavoriteManager.favoritesChanged, object: nil)
+        reloadFavorites()
     }
     
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
+    @objc private func reloadFavorites() {
         favoriteMeals = FavoriteManager.shared.fetchFavoriteMeals()
         tableView.reloadData()
     }
@@ -73,9 +74,20 @@ extension FavoritesViewController {
         let meal = favoriteMeals[indexPath.row] // Use favoriteMeals array
         cell.textLabel?.text = meal.name
         
+        // Show a placeholder first, because the table reuses old cells
+        cell.imageView?.image = UIImage(systemName: "fork.knife")
+        
         // Load image if imageURL is available
         if let imageURL = meal.imageURL {
-            cell.imageView?.loadImage(from: imageURL)
+            UIImage.load(from: imageURL) { [weak self, weak tableView] image in
+                // The list may have changed or scrolled while the image was loading
+                guard let self = self,
+                      indexPath.row < self.favoriteMeals.count,
+                      self.favoriteMeals[indexPath.row].name == meal.name,
+                      let visibleCell = tableView?.cellForRow(at: indexPath) else { return }
+                visibleCell.imageView?.image = image
+                visibleCell.setNeedsLayout()
+            }
         }
         
         return cell

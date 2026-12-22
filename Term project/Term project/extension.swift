@@ -7,17 +7,15 @@
 
 import UIKit
 
-extension UIImageView {
-    func loadImage(from url: URL) {
-        DispatchQueue.global().async { [weak self] in
-            if let data = try? Data(contentsOf: url) {
-                if let image = UIImage(data: data) {
-                    DispatchQueue.main.async {
-                        self?.image = image
-                    }
-                }
+extension UIImage {
+    // Downloads an image in the background, then hands it back on the main thread
+    static func load(from url: URL, completion: @escaping (UIImage) -> Void) {
+        URLSession.shared.dataTask(with: url) { data, _, _ in
+            guard let data = data, let image = UIImage(data: data) else { return }
+            DispatchQueue.main.async {
+                completion(image)
             }
-        }
+        }.resume()
     }
 }
 

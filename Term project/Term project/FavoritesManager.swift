@@ -4,6 +4,9 @@ class FavoriteManager {
     static let shared = FavoriteManager()
     private let userDefaults = UserDefaults.standard
     private let favoritesKey = "favorites"
+    
+    // Sent every time the list of favorites changes
+    static let favoritesChanged = Notification.Name("favoritesChanged")
 
     // Method to save favorite meals
     func saveFavoriteMeals(_ meals: [FavoriteMeal]) {
@@ -12,6 +15,7 @@ class FavoriteManager {
         if let encoded = try? encoder.encode(meals) {
             // Save the encoded data to UserDefaults
             userDefaults.set(encoded, forKey: favoritesKey)
+            NotificationCenter.default.post(name: FavoriteManager.favoritesChanged, object: nil)
         }
     }
 

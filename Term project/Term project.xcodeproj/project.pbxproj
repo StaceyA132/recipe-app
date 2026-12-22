@@ -136,9 +136,6 @@
 				Base,
 			);
 			mainGroup = 014228D32BD21D82002BFEC6;
-			packageReferences = (
-				015C0CCF2BF6E30E0078D77B /* XCRemoteSwiftPackageReference "SAConfettiView" */,
-			);
 			productRefGroup = 014228DD2BD21D82002BFEC6 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -398,17 +395,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		015C0CCF2BF6E30E0078D77B /* XCRemoteSwiftPackageReference "SAConfettiView" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sudeepag/SAConfettiView";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.1.8;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
 	};
 	rootObject = 014228D42BD21D82002BFEC6 /* Project object */;
 }
