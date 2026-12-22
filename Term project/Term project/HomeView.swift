@@ -75,7 +75,7 @@ private struct IdeasGrid: View {
     private let ideas: [(title: String, image: String, search: String)] = [
         ("Chicken", "image 1", "chicken"),
         ("Curry", "image 2", "curry"),
-        ("Seafood", "image 3", "seafood"),
+        ("Seafood", "image 3", "fish"),
         ("Cake", "image 4", "cake"),
         ("Tofu", "image 5", "tofu"),
         ("Lasagna", "image 6", "lasagna")
