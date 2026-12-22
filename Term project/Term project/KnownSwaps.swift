@@ -1,7 +1,7 @@
 import Foundation
 
-// Swaps cooks already agree on. These are used before the AI is asked, because
-// they're reliable, instant, and work on every iPhone.
+// Swaps for specific common ingredients. These are used before the AI is asked,
+// because they're instant and work on every iPhone.
 enum KnownSwaps {
     static func ideas(for ingredient: String, in recipe: Recipe) -> [SwapIdea] {
         let words = ingredient.lowercased()
@@ -55,15 +55,15 @@ enum KnownSwaps {
             SwapIdea(name: "Soy milk", amount: "the same amount", note: "Works well in baking. Choose an unsweetened one.")
         ]),
         Entry(names: ["buttermilk"], ideas: [
-            SwapIdea(name: "Milk with lemon juice", amount: "1 tbsp lemon juice for every 240 ml milk", note: "Let it stand for 5 minutes before using it."),
-            SwapIdea(name: "Plain yogurt thinned with milk", amount: "3 parts yogurt to 1 part milk", note: "Just as tangy, and a little thicker.")
+            SwapIdea(name: "Milk with lemon juice", amount: "1 tbsp lemon juice for every 240 ml milk", note: "Let it stand for 5 minutes before using it.", diet: .dairyOrEgg),
+            SwapIdea(name: "Plain yogurt thinned with milk", amount: "3 parts yogurt to 1 part milk", note: "Just as tangy, and a little thicker.", diet: .dairyOrEgg)
         ]),
         Entry(names: ["double cream", "heavy cream", "whipping cream"], exceptAfter: plantFoods, ideas: [
             SwapIdea(name: "Coconut cream", amount: "the same amount", note: "Just as rich, with a coconut taste."),
-            SwapIdea(name: "Evaporated milk", amount: "the same amount", note: "Lighter. Good in sauces, but it won't whip as well.")
+            SwapIdea(name: "Evaporated milk", amount: "the same amount", note: "Lighter. Good in sauces, but it won't whip as well.", diet: .dairyOrEgg)
         ]),
         Entry(names: ["sour cream"], ideas: [
-            SwapIdea(name: "Plain Greek yogurt", amount: "the same amount", note: "Just as tangy. Add it off the heat so it doesn't split.")
+            SwapIdea(name: "Plain Greek yogurt", amount: "the same amount", note: "Just as tangy. Add it off the heat so it doesn't split.", diet: .dairyOrEgg)
         ]),
         Entry(names: ["coconut milk"], ideas: [
             SwapIdea(name: "Coconut cream and water", amount: "half cream, half water", note: "The closest match."),
@@ -87,6 +87,12 @@ enum KnownSwaps {
         ]),
         Entry(names: ["honey"], ideas: [
             SwapIdea(name: "Maple syrup", amount: "the same amount", note: "A little thinner, with a caramel taste.")
+        ]),
+        Entry(names: ["icing sugar", "powdered sugar", "confectioners sugar"], ideas: [
+            SwapIdea(name: "Granulated sugar, blended to a powder", amount: "the same amount", note: "Add 1 tsp cornstarch for every 100 g to stop it clumping.")
+        ]),
+        Entry(names: ["yogurt", "yoghurt"], exceptAfter: plantFoods, ideas: [
+            SwapIdea(name: "Sour cream", amount: "the same amount", note: "Richer, and just as tangy.", diet: .dairyOrEgg)
         ]),
         Entry(names: ["cornstarch", "cornflour", "corn flour"], ideas: [
             SwapIdea(name: "Plain flour", amount: "twice as much", note: "Cook it a few minutes longer. The sauce will be less clear."),

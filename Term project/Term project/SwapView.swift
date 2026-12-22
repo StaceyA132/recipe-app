@@ -57,7 +57,7 @@ struct SwapView: View {
             ForEach(ideas) { idea in
                 card(for: idea)
             }
-            Text(isFromAI ? "Suggested by AI, so use your judgment." : "These are common kitchen swaps.")
+            Text(isFromAI ? "AI matched this to similar foods, so use your judgment." : "These are common kitchen swaps.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Text("If you have a food allergy, check every ingredient yourself.")
