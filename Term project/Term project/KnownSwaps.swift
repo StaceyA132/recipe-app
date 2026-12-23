@@ -33,7 +33,7 @@ enum KnownSwaps {
 
     private static let basics = [
         "flour", "salt", "water",
-        "baking powder", "baking soda", "bicarbonate of soda", "yeast"
+        "baking powder", "baking soda", "bicarbonate of soda", "yeast", "curry paste"
     ]
 
     private static let otherPeppers: Set<String> = [
@@ -121,6 +121,53 @@ enum KnownSwaps {
         ]),
         Entry(names: ["yogurt", "yoghurt"], exceptAfter: plantFoods, ideas: [
             SwapIdea(name: "Sour cream", amount: "the same amount", note: "Richer, and just as tangy.", diet: .dairyOrEgg)
+        ]),
+        Entry(names: ["peanut butter"], ideas: [
+            SwapIdea(name: "Almond butter", amount: "the same amount", note: "Milder, and a little thicker."),
+            SwapIdea(name: "Cashew butter", amount: "the same amount", note: "Creamier and sweeter."),
+            SwapIdea(name: "Tahini", amount: "the same amount", note: "Made from sesame, and more bitter.")
+        ]),
+        Entry(names: ["spring onion", "spring onions", "scallion", "scallions", "green onions"], ideas: [
+            SwapIdea(name: "Chives", amount: "the same amount", note: "Milder. Add them at the end."),
+            SwapIdea(name: "Shallots", amount: "half as much", note: "Stronger, so slice them very thinly."),
+            SwapIdea(name: "Leeks", amount: "the same amount", note: "Gentle and sweet. Slice them thinly and cook them.")
+        ]),
+        Entry(names: ["aubergine", "aubergines", "eggplant", "eggplants"], ideas: [
+            SwapIdea(name: "Zucchini", amount: "the same amount", note: "Milder, and quicker to cook.", alsoCalled: ["courgette"]),
+            SwapIdea(name: "Mushrooms", amount: "the same amount", note: "More savory, and they shrink as they cook.")
+        ]),
+        Entry(names: ["cumin", "cumin seeds"], ideas: [
+            SwapIdea(name: "Ground coriander", amount: "the same amount", note: "Milder and more citrusy."),
+            SwapIdea(name: "Chili powder", amount: "half as much", note: "Usually has some cumin in it, but adds heat.")
+        ]),
+        Entry(names: ["ginger"], exceptAfter: ["ground", "dried", "powdered"], ideas: [
+            SwapIdea(name: "Ground ginger", amount: "1/4 tsp for every 1 tbsp fresh", note: "Warmer and less sharp than fresh."),
+            SwapIdea(name: "Galangal", amount: "the same amount", note: "Sharper and more citrusy. Common in Thai cooking.")
+        ]),
+        Entry(names: ["turmeric"], ideas: [
+            SwapIdea(name: "Mild curry powder", amount: "the same amount", note: "Keeps the yellow color, but adds other spices.")
+        ]),
+        Entry(names: ["cayenne pepper", "cayenne"], ideas: [
+            SwapIdea(name: "Chili flakes", amount: "a little at a time, to taste", note: "The heat builds as it cooks.", alsoCalled: ["chilli flakes", "red pepper flakes"]),
+            SwapIdea(name: "Hot sauce", amount: "a little at a time, to taste", note: "Adds some sourness too.")
+        ]),
+        Entry(names: ["oregano"], ideas: [
+            SwapIdea(name: "Marjoram", amount: "the same amount", note: "A close match, but sweeter and milder."),
+            SwapIdea(name: "Thyme", amount: "the same amount", note: "Gentler and more earthy.")
+        ]),
+        Entry(names: ["worcestershire sauce"], ideas: [
+            SwapIdea(name: "Soy sauce", amount: "the same amount", note: "Just as savory, but saltier and less tangy.")
+        ]),
+        Entry(names: ["mozzarella", "mozzarella cheese"], ideas: [
+            SwapIdea(name: "Monterey Jack", amount: "the same amount", note: "Mild, and it melts well.", diet: .dairyOrEgg),
+            SwapIdea(name: "Mild cheddar", amount: "the same amount", note: "Sharper, and it stretches less.", diet: .dairyOrEgg)
+        ]),
+        Entry(names: ["feta", "feta cheese"], ideas: [
+            SwapIdea(name: "Goat cheese", amount: "the same amount", note: "Just as tangy, but creamier.", diet: .dairyOrEgg)
+        ]),
+        Entry(names: ["breadcrumbs", "bread crumbs"], ideas: [
+            SwapIdea(name: "Crushed crackers", amount: "the same amount", note: "Already salty, so add less salt."),
+            SwapIdea(name: "Rolled oats", amount: "the same amount", note: "Blend them for a finer texture.")
         ]),
         Entry(names: ["cornstarch", "cornflour", "corn flour"], ideas: [
             SwapIdea(name: "Plain flour", amount: "twice as much", note: "Cook it a few minutes longer. The sauce will be less clear."),

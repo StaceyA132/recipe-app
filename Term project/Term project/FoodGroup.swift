@@ -41,6 +41,12 @@ enum FoodGroup {
     case wine
     case nuts
     case nutButter
+    // These have no swaps, but the AI needs somewhere to put them.
+    // Without a fruit group, it sorted strawberries as herbs.
+    case fruit
+    case savorySpice
+    case sauceOrPaste
+    case breadOrBaking
     case somethingElse
 
     // More than three are listed because some get filtered out for each recipe
@@ -223,7 +229,7 @@ enum FoodGroup {
             same("Cashew butter", "Creamier and sweeter."),
             same("Tahini", "Made from sesame, and more bitter.")
         ]
-        case .somethingElse: []
+        case .fruit, .savorySpice, .sauceOrPaste, .breadOrBaking, .somethingElse: []
         }
     }
 

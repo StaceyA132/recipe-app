@@ -113,8 +113,10 @@ enum IngredientSwapper {
             Ignore amounts and words like chopped, grated, fresh or large.
             Sort by what the food is, not by how the dish uses it.
             Use groundMeat for any minced or ground meat.
-            Use somethingElse when no group clearly fits, such as for flour, salt, pepper, water, \
-            sesame oil, curry paste, baking powder, chocolate, fruit or ready-made sauces.
+            Use warmSweetSpice only for spices used in desserts, like cinnamon and nutmeg.
+            Use savorySpice for other spices, like cumin, turmeric, paprika and ginger.
+            Use sauceOrPaste for ready-made sauces, pastes and condiments.
+            Use somethingElse when no group clearly fits.
             """)
 
         // Greedy means it always picks its most likely answer, so results stay steady
