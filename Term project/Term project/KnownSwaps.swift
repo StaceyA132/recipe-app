@@ -162,6 +162,10 @@ enum KnownSwaps {
             SwapIdea(name: "Monterey Jack", amount: "the same amount", note: "Mild, and it melts well.", diet: .dairyOrEgg),
             SwapIdea(name: "Mild cheddar", amount: "the same amount", note: "Sharper, and it stretches less.", diet: .dairyOrEgg)
         ]),
+        Entry(names: ["swiss cheese", "gruyere", "gruyère", "emmental"], ideas: [
+            SwapIdea(name: "Gouda", amount: "the same amount", note: "Creamy and a little sweet. It melts well.", diet: .dairyOrEgg),
+            SwapIdea(name: "Provolone", amount: "the same amount", note: "Mild, and it melts well.", diet: .dairyOrEgg)
+        ]),
         Entry(names: ["feta", "feta cheese"], ideas: [
             SwapIdea(name: "Goat cheese", amount: "the same amount", note: "Just as tangy, but creamier.", diet: .dairyOrEgg)
         ]),
