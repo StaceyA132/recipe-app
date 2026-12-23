@@ -24,13 +24,20 @@ enum KnownSwaps {
 
     // Basics that nothing else can replace
     static func hasNoSwap(_ ingredient: String) -> Bool {
-        let text = " " + words(in: ingredient).joined(separator: " ")
-        return text == " pepper" || basics.contains { text.hasSuffix(" " + $0) }
+        let words = Self.words(in: ingredient)
+        // Ground pepper is a basic, but red pepper and cayenne pepper are other foods
+        if words.last == "pepper" { return words.allSatisfy { !otherPeppers.contains($0) } }
+        let text = " " + words.joined(separator: " ")
+        return basics.contains { text.hasSuffix(" " + $0) }
     }
 
     private static let basics = [
-        "flour", "salt", "black pepper", "white pepper", "ground pepper", "water",
+        "flour", "salt", "water",
         "baking powder", "baking soda", "bicarbonate of soda", "yeast"
+    ]
+
+    private static let otherPeppers: Set<String> = [
+        "red", "green", "yellow", "orange", "bell", "sweet", "cayenne", "chili", "chilli", "jalapeno", "romano", "scotch"
     ]
 
     // Just the words, without amounts or symbols
