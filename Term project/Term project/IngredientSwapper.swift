@@ -62,6 +62,9 @@ enum IngredientSwapper {
         let known = usable(KnownSwaps.ideas(for: ingredient, in: recipe), replacing: ingredient, in: recipe)
         if !known.isEmpty { return SwapResult(ideas: known, isFromAI: false) }
 
+        // Nothing does the job of salt or flour, so don't make the AI guess
+        if KnownSwaps.hasNoSwap(ingredient) { throw SwapError.noIdeas }
+
         guard #available(iOS 26.0, *) else { throw SwapError.needsNewerSystem }
         let group = try await foodGroup(of: ingredient)
         let ideas = usable(group.ideas, replacing: ingredient, in: recipe)
@@ -117,8 +120,20 @@ enum IngredientSwapper {
         // Greedy means it always picks its most likely answer, so results stay steady
         return try await session.respond(
             to: "Ingredient: \(ingredient)",
-            generating: FoodGroup.self,
+            generating: SortedIngredient.self,
             options: GenerationOptions(sampling: .greedy)
-        ).content
+        ).content.group
     }
+}
+
+// The AI fills this in from top to bottom. Naming the food first makes it much
+// better at picking the group: asked for the group alone, it put chicken with cheese.
+@available(iOS 26.0, *)
+@Generable
+private struct SortedIngredient {
+    @Guide(description: "The food in one or two words, without amounts, such as: chicken")
+    var food: String
+
+    @Guide(description: "The group this food belongs to")
+    var group: FoodGroup
 }

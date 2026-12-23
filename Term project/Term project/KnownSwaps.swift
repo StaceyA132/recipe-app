@@ -4,9 +4,7 @@ import Foundation
 // because they're instant and work on every iPhone.
 enum KnownSwaps {
     static func ideas(for ingredient: String, in recipe: Recipe) -> [SwapIdea] {
-        let words = ingredient.lowercased()
-            .components(separatedBy: CharacterSet.letters.inverted)
-            .filter { !$0.isEmpty }
+        let words = Self.words(in: ingredient)
         let text = " " + words.joined(separator: " ")
 
         // Only match the end of the text, so "2 eggs" matches but "egg noodles" doesn't.
@@ -22,6 +20,24 @@ enum KnownSwaps {
         // Applesauce replaces eggs in a cake, but not in an omelette
         if best.onlyInDesserts && recipe.category != "Dessert" { return [] }
         return best.ideas
+    }
+
+    // Basics that nothing else can replace
+    static func hasNoSwap(_ ingredient: String) -> Bool {
+        let text = " " + words(in: ingredient).joined(separator: " ")
+        return text == " pepper" || basics.contains { text.hasSuffix(" " + $0) }
+    }
+
+    private static let basics = [
+        "flour", "salt", "black pepper", "white pepper", "ground pepper", "water",
+        "baking powder", "baking soda", "bicarbonate of soda", "yeast"
+    ]
+
+    // Just the words, without amounts or symbols
+    private static func words(in ingredient: String) -> [String] {
+        ingredient.lowercased()
+            .components(separatedBy: CharacterSet.letters.inverted)
+            .filter { !$0.isEmpty }
     }
 
     private struct Entry {
@@ -44,6 +60,11 @@ enum KnownSwaps {
             SwapIdea(name: "Unsweetened applesauce", amount: "60 g for each egg", note: "Keeps a cake moist, but makes it a little denser."),
             SwapIdea(name: "Mashed banana", amount: "60 g for each egg", note: "Works the same way, but you'll taste the banana."),
             SwapIdea(name: "Ground flaxseed", amount: "1 tbsp mixed with 3 tbsp water for each egg", note: "Let it sit for 5 minutes to thicken. Adds a nutty taste.")
+        ]),
+        Entry(names: ["egg noodle", "egg noodles"], ideas: [
+            SwapIdea(name: "Rice noodles", amount: "the same amount", note: "Softer, and they need less cooking."),
+            SwapIdea(name: "Udon noodles", amount: "the same amount", note: "Thicker and chewier."),
+            SwapIdea(name: "Spaghetti", amount: "the same amount", note: "Firmer. Cook it separately, then add it.")
         ]),
         Entry(names: ["butter"], exceptAfter: plantFoods, ideas: [
             SwapIdea(name: "Margarine", amount: "the same amount", note: "The closest match. Use a block, not a soft spread, for baking."),
